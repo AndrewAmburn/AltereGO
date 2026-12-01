@@ -105,7 +105,7 @@ class ESM2Embedder:
         )
 
     @torch.inference_mode()
-    def _embed_chunk(
+    def _residue_sum(
         self,
         sequence_chunk: str,
     ) -> np.ndarray:
@@ -143,7 +143,7 @@ class ESM2Embedder:
                 0,
                 1:len(sequence_chunk) + 1,
             ]
-            .mean(dim=0)
+            .sum(dim=0, dtype=torch.float32)
             .detach()
             .cpu()
             .float()
@@ -166,9 +166,8 @@ class ESM2Embedder:
         """
         Generate one 2,560-dimensional protein-level ESM2 embedding.
 
-        Long proteins are divided into nonoverlapping 1,022-residue chunks.
-        Residues are mean-pooled within each chunk, after which chunk
-        embeddings are averaged as in the original embedding workflow.
+        Encode the full cleaned sequence first. On an out-of-memory error,
+        sum the residue representations across nonoverlapping chunks.
         """
 
         self.load()
@@ -177,29 +176,22 @@ class ESM2Embedder:
             sequence
         )
 
-        chunks = split_sequence(
-            sequence
-        )
+        total = None
+        try:
+            total = self._residue_sum(sequence)
+        except RuntimeError as error:
+            if not isinstance(error, torch.OutOfMemoryError) and "out of memory" not in str(error).lower():
+                raise
 
-        chunk_embeddings = []
-
-        for chunk in chunks:
-            chunk_embeddings.append(
-                self._embed_chunk(chunk)
-            )
-
+        if total is None:
+            # Release the failed forward pass before retrying shorter chunks.
             gc.collect()
+            if self.device.type == "cuda":
+                torch.cuda.empty_cache()
+            sums = [self._residue_sum(chunk) for chunk in split_sequence(sequence)]
+            total = np.sum(sums, axis=0, dtype=np.float32)
 
-        embedding = np.mean(
-            np.stack(
-                chunk_embeddings,
-                axis=0,
-            ),
-            axis=0,
-        ).astype(
-            np.float32,
-            copy=False,
-        )
+        embedding = (total / len(sequence)).astype(np.float32, copy=False)
 
         if embedding.shape != (
             EMBEDDING_DIMENSION,

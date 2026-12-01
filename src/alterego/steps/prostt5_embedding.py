@@ -145,6 +145,7 @@ class ProstT5Embedder:
             truncation=True,
             max_length=MAX_TOKEN_LENGTH,
             return_tensors="pt",
+            return_special_tokens_mask=True,
         )
 
         input_ids = tokens[
@@ -165,10 +166,19 @@ class ProstT5Embedder:
         )
 
         hidden = outputs.last_hidden_state[0]
-        mask = attention_mask[0].bool()
+        nonpadding = attention_mask[0].bool()
+        special = tokens["special_tokens_mask"][0].to(self.device).bool()
+        keep = nonpadding & ~special
+        prefix_id = self.tokenizer.convert_tokens_to_ids(DIRECTION_PREFIX)
+        first = nonpadding.nonzero(as_tuple=True)[0][0]
+        if prefix_id == self.tokenizer.unk_token_id or input_ids[0, first].item() != prefix_id:
+            raise ValueError("Missing ProstT5 direction prefix in the tokenized 3Di input.")
+        keep[first] = False
+        if not keep.any():
+            raise ValueError("No residue tokens remain after tokenization.")
 
         embedding = (
-            hidden[mask]
+            hidden[keep]
             .mean(dim=0)
             .float()
             .cpu()

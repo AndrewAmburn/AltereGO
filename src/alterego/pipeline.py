@@ -115,8 +115,9 @@ class AltereGOPredictor:
         Exploratory inference uses a 0.50 selection threshold without
         changing continuous scores or fusion weights.
 
-        Each standalone model output is propagated before fusion to
-        reproduce the original model-development workflow.
+        The release configuration specifies whether fusion uses raw or
+        propagated standalone probabilities. Returned standalone scores
+        remain hierarchy-propagated in both cases.
         """
 
         if mode not in self.config["modes"]:
@@ -149,7 +150,10 @@ class AltereGOPredictor:
                 f"{mode}: {', '.join(unexpected)}"
             )
 
-        standalone_scores = {}
+        fusion_input = self.config.get("fusion_input", "propagated")
+        if fusion_input not in {"raw", "propagated"}:
+            raise ValueError(f"Unknown fusion input: {fusion_input}")
+        component_scores = {}
         protein_count = None
 
         for model_name in required_models:
@@ -197,6 +201,7 @@ class AltereGOPredictor:
                 input_dim=expected_dimension,
                 n_labels=len(self.label_space),
                 device=self.device,
+                **model_config.get("architecture", {}),
             )
 
             scores = predict_probabilities(
@@ -206,26 +211,28 @@ class AltereGOPredictor:
                 batch_size=batch_size,
             )
 
-            standalone_scores[model_name] = propagate_scores(
-                scores,
-                self.label_space,
-                self.parents,
-            )
+            component_scores[model_name] = scores
 
             del model
 
             if self.device.type == "cuda":
                 torch.cuda.empty_cache()
 
+        standalone_scores = {
+            name: propagate_scores(scores, self.label_space, self.parents)
+            for name, scores in component_scores.items()
+        }
+        raw_fusion = fusion_input == "raw"
         fused_scores = fuse_probabilities(
-            probabilities=standalone_scores,
+            probabilities=component_scores if raw_fusion else standalone_scores,
             weights=mode_config["weights"],
+            dtype=np.float64 if raw_fusion else np.float32,
         )
-
         fused_scores = propagate_scores(
             fused_scores,
             self.label_space,
             self.parents,
+            dtype=np.dtype(mode_config.get("propagated_score_dtype", "float32")),
         )
 
         # Exploratory selection changes only the final decision threshold.

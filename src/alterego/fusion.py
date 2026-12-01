@@ -10,6 +10,8 @@ import numpy as np
 def fuse_probabilities(
     probabilities: Dict[str, np.ndarray],
     weights: Dict[str, float],
+    *,
+    dtype=np.float32,
 ) -> np.ndarray:
     """Combine model probabilities using fixed linear-fusion weights."""
 
@@ -30,7 +32,7 @@ def fuse_probabilities(
     for model_name, weight in weights.items():
         scores = np.asarray(
             probabilities[model_name],
-            dtype=np.float32,
+            dtype=dtype,
         )
 
         if scores.ndim == 1:
@@ -45,7 +47,7 @@ def fuse_probabilities(
             expected_shape = scores.shape
             fused = np.zeros(
                 expected_shape,
-                dtype=np.float32,
+                dtype=dtype,
             )
 
         elif scores.shape != expected_shape:
@@ -53,6 +55,6 @@ def fuse_probabilities(
                 "All model prediction arrays must have identical shapes."
             )
 
-        fused += np.float32(weight) * scores
+        fused += np.multiply(scores, weight, dtype=dtype)
 
     return fused

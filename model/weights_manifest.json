@@ -1,34 +1,62 @@
 {
   "format": "safetensors",
-  "architecture": {
-    "hidden_dimension": 2048,
-    "residual_blocks": 3,
-    "output_dimension": 8446
-  },
+  "training_seed": 42,
   "models": {
     "esm2": {
       "file": "esm2_mlp.safetensors",
+      "sha256": "781573274236d6a764ce77e89f536a505e00b2a3191808b8f3d267a1145d9154",
+      "source_checkpoint_sha256": "3ccae4cf74688784a9967902c071e7ae3a91554c6e4b7eaecb3833ebafee5399",
       "input_dimension": 2560,
-      "parameter_count": 47761662,
-      "sha256": "9d89fb1ec12391921f787ec4c339e56db5c4b240c9f3c39c5c4777659c8df8d3"
+      "output_dimension": 8446,
+      "architecture": {
+        "hidden_dim": 4096,
+        "n_blocks": 1,
+        "dropout": 0.4
+      },
+      "parameter_count": 78688510,
+      "pooling": "residue_mean"
     },
     "prott5": {
       "file": "prott5_mlp.safetensors",
+      "sha256": "80dd7eeee127d3ac14fcc347c06878217504704388ddb9b3c9f0bea0ed3edf44",
+      "source_checkpoint_sha256": "0059a6c6c5d7591f893dcfb9751dec333c99fbc02cc6990459427e43541bb6b0",
       "input_dimension": 1024,
-      "parameter_count": 44615934,
-      "sha256": "28491373502c6e9408bfc50ea4f40f945a85baaf4196ddf5bda7b4920782493e"
+      "output_dimension": 8446,
+      "architecture": {
+        "hidden_dim": 4096,
+        "n_blocks": 1,
+        "dropout": 0.4
+      },
+      "parameter_count": 72397054,
+      "pooling": "residue_mean"
     },
     "ankh": {
       "file": "ankh_mlp.safetensors",
+      "sha256": "49e9b769ba0f4910ed83637ed585bb909a6fd02927569991e07f3e4ccd8cc23a",
+      "source_checkpoint_sha256": "4f3edf887e50f897787bcf7f13fdc2c6497a5aa444abb66856cb9cd62df9798c",
       "input_dimension": 1536,
-      "parameter_count": 45664510,
-      "sha256": "d20c52bca63de7b12ecc5e48d1d87475b2419a466d0cf4a5ea0570922934289b"
+      "output_dimension": 8446,
+      "architecture": {
+        "hidden_dim": 4096,
+        "n_blocks": 1,
+        "dropout": 0.4
+      },
+      "parameter_count": 74494206,
+      "pooling": "nonpadding_mean"
     },
     "prostt5_3di": {
       "file": "prostt5_3di_mlp.safetensors",
+      "sha256": "fad4cac8a0421d9a0a7348eec4967c26aa14c9fe5cea0b4e9d6693d83cb1713b",
+      "source_checkpoint_sha256": "c29f860f3e0feaf912fb40a7f447f4501ff8c025b8763789604f72839cb62614",
       "input_dimension": 1024,
-      "parameter_count": 44615934,
-      "sha256": "65a661bc92f39f779d7466735b3cc8bdd62baf7f7ae3a199980630b76a7fcaa4"
+      "output_dimension": 8446,
+      "architecture": {
+        "hidden_dim": 4096,
+        "n_blocks": 4,
+        "dropout": 0.4
+      },
+      "parameter_count": 173134078,
+      "pooling": "residue_mean"
     }
   }
 }

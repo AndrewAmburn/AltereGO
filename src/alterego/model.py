@@ -162,6 +162,10 @@ def load_residual_mlp(
     input_dim: int,
     n_labels: int = 8446,
     device: Union[str, torch.device] = "cpu",
+    *,
+    hidden_dim: int = 2048,
+    n_blocks: int = 3,
+    dropout: float = 0.2,
 ) -> ResidualMLP:
     """
     Reconstruct a trained AltereGO predictor from Safetensors weights.
@@ -178,9 +182,9 @@ def load_residual_mlp(
     model = ResidualMLP(
         input_dim=input_dim,
         n_labels=n_labels,
-        hidden_dim=2048,
-        n_blocks=3,
-        dropout=0.2,
+        hidden_dim=hidden_dim,
+        n_blocks=n_blocks,
+        dropout=dropout,
     )
 
     state_dict = load_file(

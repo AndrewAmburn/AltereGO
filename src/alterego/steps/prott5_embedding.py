@@ -102,7 +102,7 @@ class ProtT5Embedder:
 
         self.model = T5EncoderModel.from_pretrained(
             MODEL_NAME,
-            dtype=self.dtype,
+            torch_dtype=self.dtype,
         )
 
         self.model.to(self.device)
@@ -146,6 +146,7 @@ class ProtT5Embedder:
             truncation=True,
             max_length=MAX_TOKEN_LENGTH,
             return_tensors="pt",
+            return_special_tokens_mask=True,
         )
 
         input_ids = tokens["input_ids"].to(
@@ -164,10 +165,14 @@ class ProtT5Embedder:
         )
 
         hidden = outputs.last_hidden_state[0]
-        mask = attention_mask[0].bool()
+        nonpadding = attention_mask[0].bool()
+        special = tokens["special_tokens_mask"][0].to(self.device).bool()
+        keep = nonpadding & ~special
+        if not keep.any():
+            raise ValueError("No residue tokens remain after tokenization.")
 
         embedding = (
-            hidden[mask]
+            hidden[keep]
             .mean(dim=0)
             .float()
             .cpu()

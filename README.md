@@ -8,9 +8,9 @@ AltereGO automatically selects one of three validated inference modes according 
 
 | Input | Models | Fusion weights | Default decision threshold |
 |---|---|---|---:|
-| Sequence | ESM2-3B, ProtT5, Ankh-Large | 0.40, 0.25, 0.35 | 0.62 |
-| Structure | ProstT5-3Di | 1.00 | 0.64 |
-| Sequence and structure | ESM2-3B, ProtT5, Ankh-Large, ProstT5-3Di | 0.35, 0.25, 0.25, 0.15 | 0.60 |
+| Sequence | ESM2-3B, ProtT5, Ankh-Large | 0.43, 0.30, 0.27 | 0.50 |
+| Structure | ProstT5-3Di | 1.00 | 0.52 |
+| Sequence and structure | ESM2-3B, ProtT5, Ankh-Large, ProstT5-3Di | 0.40, 0.29, 0.25, 0.06 | 0.48 |
 
 Sequence and structure arguments are individually optional, but at least one must be provided.
 
@@ -18,18 +18,16 @@ The initial release accepts one protein sequence and one single-chain structure 
 
 ## Exploratory prediction selection
 
-By default, AltereGO uses the validated decision threshold for the supplied
-input mode: 0.62 for sequence-only, 0.64 for structure-only, and 0.60 for
-combined inference.
+The thresholds in the table maximize validation micro-F1 on GO-propagated
+scores for the released seed-42 checkpoints. Fusion weights were selected
+on raw validation micro-average precision. Validation and test scoring
+excluded protein–GO pairs supported only by computational annotations,
+including ancestors supported solely through those annotations. The predictor
+returns scores for all 8,446 terms for a new query protein.
 
-Add `--exploratory` to select GO terms whose final hierarchy-propagated score
-is greater than or equal to 0.50. This optional setting supports exploration
-of additional candidate functions.
-
-Embeddings, normalization, fusion weights, GO propagation, continuous scores,
-and score rankings remain unchanged. The 0.50 cutoff is an exploratory score
-threshold, not a calibrated 50/50 probability of biological function.
-Selecting more candidate terms may increase recall while reducing precision.
+Use `--exploratory` to apply a fixed cutoff of 0.50. At the precision shown
+above, this matches the sequence-only default, lowers the structure-only
+cutoff, and raises the combined cutoff. The flag affects binary calls only.
 
 ### Sequence-only exploratory prediction
 
@@ -190,14 +188,11 @@ The complete ranked output is retained because biologically informative candidat
 
 ## Training-time embedding behavior
 
-The inference pipeline reproduces the embedding procedures used during model development:
-
-- ESM2-3B residue representations are extracted from layer 36 and mean-pooled. Sequences longer than 1,022 residues are processed in nonoverlapping chunks.
-- ProtT5 inputs use a maximum tokenized length of 1,024 and are truncated beyond that limit.
-- Ankh-Large inputs use a maximum tokenized length of 1,024 and are truncated beyond that limit.
-- ProstT5 inputs use Foldseek 3Di strings, the `<fold2AA>` prefix, and a maximum tokenized length of 1,024.
-- Protein-level embeddings are L2-normalized before residual MLP inference.
-- Prediction scores are propagated through the GO hierarchy before fusion and again after final fusion.
+- ESM2-3B uses final-layer residue representations from the full cleaned sequence. An out-of-memory fallback encodes nonoverlapping chunks of up to 1,022 residues. Float32 residue sums are divided by the total cleaned sequence length.
+- ProtT5 averages retained residue tokens, excluding special tokens and padding. At most 1,023 residues fit within its 1,024-token limit.
+- Ankh-Large averages nonpadding tokens, including retained special tokens, with a 1,024-token limit.
+- ProstT5 encodes the Foldseek 3Di string with the `<fold2AA>` prefix. Pooling averages up to 1,022 retained structural tokens and excludes the prefix, other special tokens, and padding.
+- Each standalone head receives an L2-normalized protein embedding. The predictor combines raw sigmoid probabilities using the selected weights, propagates the fused scores to GO parents, then applies the mode's decision threshold.
 
 ## Model files
 
@@ -212,7 +207,7 @@ The accompanying `weights_manifest.json` provides SHA-256 checksums and model me
 
 ## Reproduction testing
 
-A compact fixture derived from held-out test protein `A0A096LP01` verifies the four downstream predictors, L2 normalization, GO propagation, four-way fusion, and thresholding without rerunning the foundation models.
+The validation fixture for `A0A023FFB5` contains four stored embeddings and independent seed-42 reference outputs. The test checks all four heads and compares all 8,446 propagated scores and binary calls in each public prediction mode.
 
 Run:
 
@@ -283,31 +278,7 @@ If Foldseek is not available on `PATH`:
 
 ### Expected result
 
-At the validated four-way decision threshold of 0.60, the reference AltereGO prediction recovered 23 parent-propagated true Molecular Function terms with no false-positive terms. Two true terms were not recovered.
-
-Reference per-protein performance was:
-
-- Precision: 1.000
-- Recall: 0.920
-- F1: 0.958
-- True-positive terms: 23
-- False-positive terms: 0
-- False-negative terms: 2
-
-Recovered functions include:
-
-- Single-stranded DNA 5′–3′ exonuclease activity
-- DNA exonuclease and nuclease activity
-- Hydrolase activity acting on ester bonds
-- Iron–sulfur cluster binding
-- 4 iron, 4 sulfur cluster binding
-- Metal-ion binding
-
-The two missed propagated terms were manganese-ion binding and transition-metal-ion binding.
-
-The `expected_output` directory contains the reference outputs from a successful run. Newly generated results are written to `run_output` and can be compared with these files.
-
-Small continuous-score differences may occur across CPU and GPU hardware or numerical precision modes. The threshold-selected predictions should remain consistent under the validated dependency configuration.
+Running the example generates current predictions in `run_output/`. The bundled Q97TX9 expected outputs and summary are from the earlier model release. The seed-42 masked-release reference is documented under **Reproduction testing**.
 
 ### Purpose of the example
 

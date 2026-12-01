@@ -2,47 +2,82 @@
   "models": {
     "esm2": {
       "weights_file": "esm2_mlp.safetensors",
-      "input_dimension": 2560
+      "input_dimension": 2560,
+      "architecture": {
+        "hidden_dim": 4096,
+        "n_blocks": 1,
+        "dropout": 0.4
+      }
     },
     "prott5": {
       "weights_file": "prott5_mlp.safetensors",
-      "input_dimension": 1024
+      "input_dimension": 1024,
+      "architecture": {
+        "hidden_dim": 4096,
+        "n_blocks": 1,
+        "dropout": 0.4
+      }
     },
     "ankh": {
       "weights_file": "ankh_mlp.safetensors",
-      "input_dimension": 1536
+      "input_dimension": 1536,
+      "architecture": {
+        "hidden_dim": 4096,
+        "n_blocks": 1,
+        "dropout": 0.4
+      }
     },
     "prostt5_3di": {
       "weights_file": "prostt5_3di_mlp.safetensors",
-      "input_dimension": 1024
+      "input_dimension": 1024,
+      "architecture": {
+        "hidden_dim": 4096,
+        "n_blocks": 4,
+        "dropout": 0.4
+      }
     }
   },
   "modes": {
     "sequence_only": {
-      "models": ["esm2", "prott5", "ankh"],
+      "models": [
+        "esm2",
+        "prott5",
+        "ankh"
+      ],
       "weights": {
-        "esm2": 0.40,
-        "prott5": 0.25,
-        "ankh": 0.35
+        "esm2": 0.43,
+        "prott5": 0.3,
+        "ankh": 0.27
       },
-      "decision_threshold": 0.62
+      "decision_threshold": 0.49999999999999983,
+      "propagated_score_dtype": "float64"
     },
     "structure_only": {
-      "models": ["prostt5_3di"],
+      "models": [
+        "prostt5_3di"
+      ],
       "weights": {
         "prostt5_3di": 1.0
       },
-      "decision_threshold": 0.64
+      "decision_threshold": 0.5199999999999998,
+      "propagated_score_dtype": "float32"
     },
     "sequence_and_structure": {
-      "models": ["esm2", "prott5", "ankh", "prostt5_3di"],
+      "models": [
+        "esm2",
+        "prott5",
+        "ankh",
+        "prostt5_3di"
+      ],
       "weights": {
-        "esm2": 0.35,
-        "prott5": 0.25,
+        "esm2": 0.4,
+        "prott5": 0.29,
         "ankh": 0.25,
-        "prostt5_3di": 0.15
+        "prostt5_3di": 0.06
       },
-      "decision_threshold": 0.60
+      "decision_threshold": 0.47999999999999987,
+      "propagated_score_dtype": "float64"
     }
-  }
+  },
+  "fusion_input": "raw"
 }

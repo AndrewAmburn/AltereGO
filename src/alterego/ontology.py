@@ -103,6 +103,8 @@ def propagate_scores(
     scores: np.ndarray,
     label_space: List[str],
     parents: Dict[str, Set[str]],
+    *,
+    dtype=np.float32,
 ) -> np.ndarray:
     """
     Propagate descendant scores to direct parents until convergence.
@@ -113,7 +115,7 @@ def propagate_scores(
 
     scores = np.asarray(
         scores,
-        dtype=np.float32,
+        dtype=dtype,
     )
 
     if scores.ndim == 1:
