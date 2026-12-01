@@ -207,6 +207,8 @@ The accompanying `weights_manifest.json` provides SHA-256 checksums and model me
 
 ## Reproduction testing
 
+For validation protein `A0A023FFB5`, replaying the original 20-protein ESM2 batch reproduced the stored embedding exactly. When encoding the protein alone, the release and production extractors also agreed exactly with each other. The largest absolute difference between single-protein and benchmark ESM2 scores was 0.000765. All 8,446 binary GO calls matched the benchmark in each of the three input modes.
+
 The validation fixture for `A0A023FFB5` contains four stored embeddings and independent seed-42 reference outputs. The test checks all four heads and compares all 8,446 propagated scores and binary calls in each public prediction mode.
 
 Run:
