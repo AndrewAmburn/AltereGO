@@ -1,6 +1,8 @@
 {
   "protein_id": "Q97TX9",
   "mode": "sequence_and_structure",
-  "decision_threshold": 0.6,
-  "predicted_terms": 23
+  "decision_threshold": 0.47999999999999987,
+  "exploratory": false,
+  "predicted_terms": 25,
+  "output_file": "example/Q97TX9/expected_output/predictions.tsv"
 }

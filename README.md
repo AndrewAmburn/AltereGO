@@ -280,7 +280,9 @@ If Foldseek is not available on `PATH`:
 
 ### Expected result
 
-Running the example generates current predictions in `run_output/`. The bundled Q97TX9 expected outputs and summary are from the earlier model release. The seed-42 masked-release reference is documented under **Reproduction testing**.
+The default sequence-and-structure command ranks all 8,446 Molecular Function terms. The seed-42 release calls 25 terms for Q97TX9 at the validated four-way threshold of 0.48. The ranked scores, selected terms, and run metadata are in `expected_output/`. The output path in the reference metadata is relative to the repository root.
+
+`example_summary.json` compares those calls with the revised benchmark annotations for Q97TX9 (25 positive terms and 2 terms excluded from evaluation). Predictions for masked terms remain in the output. The independent reference for the four classifier heads is described under **Reproduction testing**.
 
 ### Purpose of the example
 
