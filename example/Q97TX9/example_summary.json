@@ -1,16 +1,19 @@
 {
   "protein_id": "Q97TX9",
-  "f1": 0.9583333333333334,
-  "precision": 1.0,
-  "recall": 0.92,
+  "mode": "sequence_and_structure",
+  "training_seed": 42,
+  "decision_threshold": 0.47999999999999987,
+  "sequence_length": 202,
+  "structure_file": "AF-Q97TX9-F1-model_v6.pdb",
+  "predicted_terms": 25,
+  "reference": "Revised masked low-homology test set, propagated MF annotations",
   "true_terms": 25,
-  "predicted_terms": 23,
+  "masked_terms": 2,
+  "masked_predictions": 2,
   "true_positives": 23,
   "false_positives": 0,
   "false_negatives": 2,
-  "specific_true_positives": 20,
-  "direct_experimental_terms": 0,
-  "sequence_length": 202,
-  "structure_available": true,
-  "structure_file": "AF-Q97TX9-F1-model_v6.pdb"
+  "precision": 1.0,
+  "recall": 0.92,
+  "f1": 0.9583333333333334
 }
